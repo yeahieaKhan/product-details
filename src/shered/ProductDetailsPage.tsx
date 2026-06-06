@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,28 +15,27 @@ const product = {
   availability: "in stock",
 
   colors: [
-    "Black",
-    "Cobalt Violet",
-    "Pink Gold",
-    "Silver Shadow",
-    "Sky Blue",
-    "White",
+    { color: "Black", price: 119999 },
+    { color: "Violet", price: 129999 },
   ],
 
   variants: [
     {
+      id: "v1",
       ram: "12GB",
       storage: "256GB",
       cashPrice: 119999,
       regularPrice: 123500,
     },
     {
+      id: "v2",
       ram: "12GB",
       storage: "512GB",
       cashPrice: 129999,
       regularPrice: 133500,
     },
     {
+      id: "v3",
       ram: "16GB",
       storage: "1TB",
       cashPrice: 144999,
@@ -51,6 +51,9 @@ const product = {
 };
 
 export default function ProductDetailsPage() {
+  const [selectedVariant, setSelectedVariant] = useState(product.variants[0]);
+  const [selectedColor, setSelectedColor] = useState(product.colors[0]);
+
   return (
     <div className="container mx-auto px-4 py-10">
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
@@ -67,26 +70,6 @@ export default function ProductDetailsPage() {
               />
             </CardContent>
           </Card>
-
-          {/* GALLERY */}
-          <div className="mt-4 flex gap-4">
-            {product.images.map((img, index) => (
-              <Card
-                key={index}
-                className="cursor-pointer overflow-hidden rounded-xl border"
-              >
-                <CardContent className="p-0">
-                  <Image
-                    src={img}
-                    alt="product"
-                    width={120}
-                    height={120}
-                    className="h-24 w-24 object-cover"
-                  />
-                </CardContent>
-              </Card>
-            ))}
-          </div>
         </div>
 
         {/* RIGHT SIDE */}
@@ -103,47 +86,72 @@ export default function ProductDetailsPage() {
 
           <p className="text-muted-foreground">SKU: {product.sku}</p>
 
-          {/* VARIANTS */}
+          {/* ================= VARIANTS ================= */}
           <div className="mt-8">
             <h3 className="mb-4 text-lg font-semibold">Storage Variant</h3>
 
             <div className="flex flex-wrap gap-4">
-              {product.variants.map((variant, index) => (
+              {product.variants.map((variant) => (
                 <Card
-                  key={index}
-                  className="cursor-pointer rounded-xl border p-4 transition hover:border-black"
+                  key={variant.id}
+                  onClick={() => setSelectedVariant(variant)}
+                  className={`cursor-pointer rounded-xl border p-4 transition hover:border-black ${
+                    selectedVariant.id === variant.id
+                      ? "border-black bg-gray-100"
+                      : ""
+                  }`}
                 >
                   <CardContent className="p-0">
                     <h4 className="font-semibold">
                       {variant.ram}/{variant.storage}
                     </h4>
-
-                    <div className="mt-2">
-                      <p className="text-2xl font-bold text-primary">
-                        ৳{variant.cashPrice.toLocaleString()}
-                      </p>
-
-                      <p className="text-sm text-muted-foreground line-through">
-                        ৳{variant.regularPrice.toLocaleString()}
-                      </p>
-                    </div>
                   </CardContent>
                 </Card>
               ))}
             </div>
           </div>
 
-          {/* COLORS */}
+          {/* ================= COLORS ================= */}
           <div className="mt-8">
             <h3 className="mb-4 text-lg font-semibold">Available Colors</h3>
 
             <div className="flex flex-wrap gap-3">
-              {product.colors.map((color, index) => (
-                <Button key={index} variant="outline" className="rounded-full">
-                  {color}
+              {product.colors.map((color) => (
+                <Button
+                  key={color.color}
+                  variant="outline"
+                  className={`rounded-full ${
+                    selectedColor.color === color.color
+                      ? "bg-black text-white"
+                      : ""
+                  }`}
+                  onClick={() => setSelectedColor(color)}
+                >
+                  {color.color}
                 </Button>
               ))}
             </div>
+          </div>
+
+          {/* ================= PRICE (DYNAMIC BOTH) ================= */}
+          <div className="mt-6">
+            <p className="text-3xl font-bold text-primary">
+              ৳
+              {(
+                selectedVariant.cashPrice +
+                selectedColor.price -
+                119999
+              ).toLocaleString()}
+            </p>
+
+            <p className="text-sm text-muted-foreground line-through">
+              ৳
+              {(
+                selectedVariant.regularPrice +
+                selectedColor.price -
+                119999
+              ).toLocaleString()}
+            </p>
           </div>
 
           {/* ACTION BUTTON */}
@@ -164,9 +172,7 @@ export default function ProductDetailsPage() {
         <Tabs defaultValue="description">
           <TabsList>
             <TabsTrigger value="description">Description</TabsTrigger>
-
             <TabsTrigger value="specification">Specification</TabsTrigger>
-
             <TabsTrigger value="review">Reviews</TabsTrigger>
           </TabsList>
 
@@ -174,44 +180,9 @@ export default function ProductDetailsPage() {
             <Card className="mt-4 rounded-2xl">
               <CardContent className="p-6">
                 <p className="leading-8 text-muted-foreground">
-                  Samsung Galaxy S26 Ultra 5G comes with a premium AMOLED
-                  display, flagship performance, advanced camera system, and
-                  long-lasting battery life.
+                  Samsung Galaxy S26 Ultra 5G comes with flagship performance,
+                  AMOLED display and premium camera system.
                 </p>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="specification">
-            <Card className="mt-4 rounded-2xl">
-              <CardContent className="space-y-4 p-6">
-                <div className="flex justify-between border-b pb-3">
-                  <span>Display</span>
-                  <span>6.9-inch AMOLED</span>
-                </div>
-
-                <div className="flex justify-between border-b pb-3">
-                  <span>Processor</span>
-                  <span>Snapdragon 8 Gen</span>
-                </div>
-
-                <div className="flex justify-between border-b pb-3">
-                  <span>Battery</span>
-                  <span>5000mAh</span>
-                </div>
-
-                <div className="flex justify-between border-b pb-3">
-                  <span>Camera</span>
-                  <span>200MP</span>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="review">
-            <Card className="mt-4 rounded-2xl">
-              <CardContent className="p-6">
-                <p>No reviews yet.</p>
               </CardContent>
             </Card>
           </TabsContent>
